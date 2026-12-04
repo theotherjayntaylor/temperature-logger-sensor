@@ -1,0 +1,19 @@
+#include <WiFi.h>
+
+// Copy this file to networkinfo.h (gitignored) and fill in real values.
+//
+// Every REPLACE_WITH_... placeholder below is a deliberately undeclared
+// identifier: this header will fail to compile until each one is replaced
+// with a real quoted string (for the char* fields) or number (for the
+// int/IPAddress fields), so it's impossible to flash a device with stale
+// example config by accident.
+
+const char *ssid = REPLACE_WITH_YOUR_WIFI_SSID;
+const char *password = REPLACE_WITH_YOUR_WIFI_PASSWORD;
+const char *APIipAddress = REPLACE_WITH_YOUR_API_SERVER_IP;
+const int ipPort = REPLACE_WITH_YOUR_API_SERVER_PORT;
+const char *apiEndpoint = "/api/temperatures";
+IPAddress deviceIpAddress(REPLACE_WITH_THIS_DEVICE_STATIC_IP);
+IPAddress deviceSubnet(REPLACE_WITH_YOUR_SUBNET_MASK);
+IPAddress deviceGateway(REPLACE_WITH_YOUR_GATEWAY_IP);
+IPAddress deviceDNS(REPLACE_WITH_YOUR_DNS_IP);
