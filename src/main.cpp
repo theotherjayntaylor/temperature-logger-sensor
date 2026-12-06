@@ -32,7 +32,7 @@
   #define LIGHT_SLEEP(x) esp_sleep_enable_timer_wakeup(x); esp_light_sleep_start()
   #define DEEP_SLEEP(x) esp_sleep_enable_timer_wakeup(x); esp_deep_sleep_start();
   #define SAMPLE_COUNT 5                // batch 10, do an upload.
-  #define DEEP_SLEEP_DURATION_MS 5000 // 3 minutes
+  #define DEEP_SLEEP_DURATION_MS 3000 // 30 seconds
 #else
   #define DEBUG_BEGIN(x)
   #define DEBUG_PRINT(x)
@@ -162,7 +162,7 @@ RESTART:
     {
       sendData();
     }
-
+    DEBUG_PRINTLN("Data Sent!");
     disconnectWifi();
 
     bootCount = 0;
@@ -257,7 +257,6 @@ String temperatureArrayToJson()
       jsonString += "{\"order\":\"" + String(j) + "\",";
       jsonString += "\"id\":\"" + uint64ToHexString(temperatureSamples[i][j].sensorId) + "\",";
       jsonString += "\"value\":\"" + String(temperatureSamples[i][j].temperature) + "\"}";
-      // TODO: Clean this up
       if (j == (SAMPLE_COUNT - 1) && i == (numSensors - 1))
       {
         jsonString += "";
