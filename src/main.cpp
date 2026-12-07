@@ -140,6 +140,10 @@ void setup()
   DEBUG_DELAY(200);
   // has this thing crashed?
   esp_reset_reason_t reason = esp_reset_reason();
+  // Only latch non-deep-sleep (anomalous) reasons. resetFlag survives in RTC memory
+  // across the normal deep-sleep wake cycles between uploads, so a crash gets reported
+  // on the next batched upload instead of being overwritten by the following wake's
+  // ESP_RST_DEEPSLEEP reading before it's ever sent.
   if (reason != ESP_RST_DEEPSLEEP)
   {
     resetFlag = reason;
