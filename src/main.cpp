@@ -55,6 +55,10 @@ struct TemperatureSample
 
 RTC_DATA_ATTR volatile int bootCount = 0;
 RTC_DATA_ATTR volatile int resetFlag = 0;
+// Whether resetFlag holds a real, not-yet-reported reset reason. Needed
+// because 0 is both "cleared, nothing to report" and the legitimate
+// ESP_RST_UNKNOWN reason code, so the int alone can't tell them apart.
+RTC_DATA_ATTR volatile bool hasResetReason = false;
 
 RTC_DATA_ATTR volatile TemperatureSample temperatureSamples[MAX_SENSORS][SAMPLE_COUNT];
 
@@ -147,6 +151,7 @@ void setup()
   if (reason != ESP_RST_DEEPSLEEP)
   {
     resetFlag = reason;
+    hasResetReason = true;
     DEBUG_PRINT("Reset Reason: ");
     DEBUG_PRINTLN(resetFlag);
   }
@@ -162,15 +167,19 @@ RESTART:
     DEBUG_PRINTLN("Counter reached SAMPLE_COUNT");
 
     bool connected = connectWifi();
-    if (connected)
-    {
-      sendData();
-    }
+    bool dataSent = connected && sendData();
     DEBUG_PRINTLN("Data Sent!");
     disconnectWifi();
 
     bootCount = 0;
-    resetFlag = 0;
+    // Only clear the latched reset reason once the server has actually
+    // acknowledged it; otherwise it's carried forward to the next upload
+    // attempt instead of being silently dropped.
+    if (dataSent)
+    {
+      resetFlag = 0;
+      hasResetReason = false;
+    }
   }
 
   DEBUG_PRINTLN("Entering deep sleep...");
@@ -218,7 +227,7 @@ bool connectWifi()
   return successfulConnection;
 }
 
-void sendData()
+bool sendData()
 {
   HTTPClient http;
   http.begin(APIipAddress, ipPort, apiEndpoint);
@@ -242,6 +251,8 @@ void sendData()
     Serial.print("Error code: ");
     Serial.println(httpResponseCode);
   }
+
+  return httpResponseCode >= 200 && httpResponseCode < 300;
 }
 
 void disconnectWifi()
@@ -280,6 +291,10 @@ String temperatureArrayToJson()
 
 String getResetReason()
 {
+  if (!hasResetReason)
+  {
+    return "";
+  }
   String resetJson = ",\"lastResetReason\":\"";
   resetJson += String(resetFlag);
   resetJson += "\"";

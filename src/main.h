@@ -5,7 +5,7 @@
 
 void readTheTemperatures();
 bool connectWifi();
-void sendData();
+bool sendData();
 void disconnectWifi();
 String temperatureArrayToJson();
 uint64_t addressToUint64(DeviceAddress sensorAddress);
